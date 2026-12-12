@@ -2,8 +2,8 @@ import { useState, useEffect, useCallback } from 'react'
 import './App.css'
 
 interface FontGroup {
-  category: string;
-  fonts: string[];
+  category: string
+  fonts: string[]
 }
 
 function App() {
@@ -24,29 +24,27 @@ function App() {
     if (!markdownEnabled) return text
 
     let html = text
-    
+
     // Escape HTML entities first
-    html = html.replace(/&/g, '&amp;')
-             .replace(/</g, '&lt;')
-             .replace(/>/g, '&gt;')
-    
+    html = html.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
     // Bold: **text** or __text__ (must have matching pairs)
     html = html.replace(/\*\*([^*]+?)\*\*/g, '<strong>$1</strong>')
     html = html.replace(/__([^_]+?)__/g, '<strong>$1</strong>')
-    
+
     // Italic: *text* or _text_ (but not inside words, must have matching pairs)
     html = html.replace(/(?<!\w)\*([^*\s][^*]*?)\*(?!\w)/g, '<em>$1</em>')
     html = html.replace(/(?<!\w)_([^_\s][^_]*?)_(?!\w)/g, '<em>$1</em>')
-    
+
     // Strikethrough: ~~text~~
     html = html.replace(/~~([^~]+?)~~/g, '<del>$1</del>')
-    
+
     // Code: `text`
     html = html.replace(/`([^`]+?)`/g, '<code>$1</code>')
-    
+
     // Line breaks
     html = html.replace(/\n/g, '<br/>')
-    
+
     return html
   }
 
@@ -75,19 +73,34 @@ function App() {
   // Detect font category based on name patterns
   const categorizeFont = useCallback((fontName: string): string => {
     const name = fontName.toLowerCase()
-    
+
     // Monospace fonts
     const monoKeywords = ['mono', 'console', 'courier', 'terminal', 'code', 'source code', 'fira code', 'jetbrains', 'cascadia', 'menlo', 'consolas', 'nk_code']
-    if (monoKeywords.some(keyword => name.includes(keyword))) {
+    if (monoKeywords.some((keyword) => name.includes(keyword))) {
       return 'Monospace'
     }
-    
+
     // Serif fonts
-    const serifKeywords = ['serif', 'times', 'garamond', 'baskerville', 'didot', 'bodoni', 'cambria', 'palatino', 'georgia', 'bookman', 'goudy', 'perpetua', 'rockwell', 'caslon']
-    if (serifKeywords.some(keyword => name.includes(keyword)) && !name.includes('sans')) {
+    const serifKeywords = [
+      'serif',
+      'times',
+      'garamond',
+      'baskerville',
+      'didot',
+      'bodoni',
+      'cambria',
+      'palatino',
+      'georgia',
+      'bookman',
+      'goudy',
+      'perpetua',
+      'rockwell',
+      'caslon',
+    ]
+    if (serifKeywords.some((keyword) => name.includes(keyword)) && !name.includes('sans')) {
       return 'Serif'
     }
-    
+
     // Default to Sans Serif
     return 'Sans Serif'
   }, [])
@@ -114,34 +127,99 @@ function App() {
   // Load installed fonts
   const loadAllFonts = useCallback(() => {
     setLoading(true)
-    
+
     // Comprehensive list of common Windows fonts to test
     const fontsToTest = [
       // Sans Serif
-      'Arial', 'Arial Black', 'Arial Narrow', 'Arial Rounded MT Bold',
-      'Bahnschrift', 'Calibri', 'Calibri Light', 'Candara', 'Century Gothic',
-      'Comic Sans MS', 'Consolas', 'Corbel', 'Ebrima', 'Franklin Gothic Medium',
-      'Gabriola', 'Gadugi', 'Georgia', 'HoloLens MDL2 Assets', 'Impact',
-      'Ink Free', 'Javanese Text', 'Leelawadee UI', 'Lucida Console',
-      'Lucida Sans Unicode', 'Malgun Gothic', 'Microsoft Himalaya',
-      'Microsoft JhengHei', 'Microsoft New Tai Lue', 'Microsoft PhagsPa',
-      'Microsoft Sans Serif', 'Microsoft Tai Le', 'Microsoft YaHei',
-      'Microsoft Yi Baiti', 'MingLiU-ExtB', 'Mongolian Baiti', 'MS Gothic',
-      'MV Boli', 'Myanmar Text', 'Nirmala UI', 'Palatino Linotype',
-      'Segoe MDL2 Assets', 'Segoe Print', 'Segoe Script', 'Segoe UI',
-      'Segoe UI Black', 'Segoe UI Emoji', 'Segoe UI Historic',
-      'Segoe UI Symbol', 'SimSun', 'Sitka', 'Sylfaen', 'Symbol',
-      'Tahoma', 'Times New Roman', 'Trebuchet MS', 'Verdana', 'Webdings',
-      'Wingdings', 'Yu Gothic',
+      'Arial',
+      'Arial Black',
+      'Arial Narrow',
+      'Arial Rounded MT Bold',
+      'Bahnschrift',
+      'Calibri',
+      'Calibri Light',
+      'Candara',
+      'Century Gothic',
+      'Comic Sans MS',
+      'Consolas',
+      'Corbel',
+      'Ebrima',
+      'Franklin Gothic Medium',
+      'Gabriola',
+      'Gadugi',
+      'Georgia',
+      'HoloLens MDL2 Assets',
+      'Impact',
+      'Ink Free',
+      'Javanese Text',
+      'Leelawadee UI',
+      'Lucida Console',
+      'Lucida Sans Unicode',
+      'Malgun Gothic',
+      'Microsoft Himalaya',
+      'Microsoft JhengHei',
+      'Microsoft New Tai Lue',
+      'Microsoft PhagsPa',
+      'Microsoft Sans Serif',
+      'Microsoft Tai Le',
+      'Microsoft YaHei',
+      'Microsoft Yi Baiti',
+      'MingLiU-ExtB',
+      'Mongolian Baiti',
+      'MS Gothic',
+      'MV Boli',
+      'Myanmar Text',
+      'Nirmala UI',
+      'Palatino Linotype',
+      'Segoe MDL2 Assets',
+      'Segoe Print',
+      'Segoe Script',
+      'Segoe UI',
+      'Segoe UI Black',
+      'Segoe UI Emoji',
+      'Segoe UI Historic',
+      'Segoe UI Symbol',
+      'SimSun',
+      'Sitka',
+      'Sylfaen',
+      'Symbol',
+      'Tahoma',
+      'Times New Roman',
+      'Trebuchet MS',
+      'Verdana',
+      'Webdings',
+      'Wingdings',
+      'Yu Gothic',
       // Serif
-      'Baskerville', 'Baskerville Old Face', 'Bodoni MT', 'Book Antiqua',
-      'Bookman Old Style', 'Cambria', 'Century', 'Century Schoolbook',
-      'Garamond', 'Georgia', 'Goudy Old Style', 'Lucida Bright',
-      'MS Reference Sans Serif', 'MS Reference Specialty', 'Palatino',
-      'Perpetua', 'Rockwell', 'Times', 'Bookshelf Symbol 7',
+      'Baskerville',
+      'Baskerville Old Face',
+      'Bodoni MT',
+      'Book Antiqua',
+      'Bookman Old Style',
+      'Cambria',
+      'Century',
+      'Century Schoolbook',
+      'Garamond',
+      'Georgia',
+      'Goudy Old Style',
+      'Lucida Bright',
+      'MS Reference Sans Serif',
+      'MS Reference Specialty',
+      'Palatino',
+      'Perpetua',
+      'Rockwell',
+      'Times',
+      'Bookshelf Symbol 7',
       // Monospace
-      'Consolas', 'Courier', 'Courier New', 'Lucida Console', 'Monaco',
-      'Cascadia Code', 'Cascadia Mono', 'Courier New', 'NSimSun'
+      'Consolas',
+      'Courier',
+      'Courier New',
+      'Lucida Console',
+      'Monaco',
+      'Cascadia Code',
+      'Cascadia Mono',
+      'Courier New',
+      'NSimSun',
     ]
 
     // Add custom fonts from localStorage
@@ -152,7 +230,7 @@ function App() {
     const availableFonts: string[] = []
 
     // Test each font
-    allFontsToTest.forEach(font => {
+    allFontsToTest.forEach((font) => {
       if (isFontAvailable(font)) {
         availableFonts.push(font)
       }
@@ -161,29 +239,27 @@ function App() {
     // Group fonts by category
     const groups: { [key: string]: string[] } = {
       'Sans Serif': [],
-      'Serif': [],
-      'Monospace': []
+      Serif: [],
+      Monospace: [],
     }
 
-    availableFonts
-      .sort()
-      .forEach(font => {
-        const category = categorizeFont(font)
-        groups[category].push(font)
-      })
+    availableFonts.sort().forEach((font) => {
+      const category = categorizeFont(font)
+      groups[category].push(font)
+    })
 
     const groupedFonts: FontGroup[] = [
       { category: 'Sans Serif', fonts: groups['Sans Serif'] },
       { category: 'Serif', fonts: groups['Serif'] },
-      { category: 'Monospace', fonts: groups['Monospace'] }
-    ].filter(group => group.fonts.length > 0)
+      { category: 'Monospace', fonts: groups['Monospace'] },
+    ].filter((group) => group.fonts.length > 0)
 
     if (groupedFonts.length === 0) {
       setError('No fonts detected. Using fallback list.')
       setFontGroups([
         { category: 'Sans Serif', fonts: ['Arial', 'Calibri', 'Segoe UI', 'Tahoma', 'Trebuchet MS', 'Verdana'] },
         { category: 'Serif', fonts: ['Georgia', 'Times New Roman', 'Cambria'] },
-        { category: 'Monospace', fonts: ['Consolas', 'Courier New', 'Lucida Console'] }
+        { category: 'Monospace', fonts: ['Consolas', 'Courier New', 'Lucida Console'] },
       ])
     } else {
       setFontGroups(groupedFonts)
@@ -199,8 +275,8 @@ function App() {
   const handleAddCustomFonts = () => {
     const newFonts = customFontsInput
       .split(/[\n,]+/)
-      .map(font => font.trim())
-      .filter(font => font.length > 0)
+      .map((font) => font.trim())
+      .filter((font) => font.length > 0)
 
     if (newFonts.length === 0) {
       setAddFontMessage('Please enter at least one font name')
@@ -211,7 +287,7 @@ function App() {
     const available: string[] = []
     const notAvailable: string[] = []
 
-    newFonts.forEach(font => {
+    newFonts.forEach((font) => {
       if (isFontAvailable(font)) {
         available.push(font)
       } else {
@@ -222,10 +298,10 @@ function App() {
     // Add available fonts to storage
     const existingCustomFonts = loadCustomFonts()
     const allCustomFonts = [...new Set([...existingCustomFonts, ...available])]
-    
+
     saveCustomFonts(allCustomFonts)
     setCustomFontsInput('')
-    
+
     // Show feedback message
     let message = ''
     if (available.length > 0) {
@@ -234,12 +310,12 @@ function App() {
     if (notAvailable.length > 0) {
       message += (available.length > 0 ? '\n' : '') + `✗ Not found (${notAvailable.length}): ${notAvailable.join(', ')}`
     }
-    
+
     setAddFontMessage(message)
-    
+
     // Clear message after 5 seconds
     setTimeout(() => setAddFontMessage(null), 5000)
-    
+
     loadAllFonts()
   }
 
@@ -253,7 +329,10 @@ function App() {
 
   // Get all available font names in a copyable format
   const getAllAvailableFonts = () => {
-    return fontGroups.flatMap(group => group.fonts).sort().join(', ')
+    return fontGroups
+      .flatMap((group) => group.fonts)
+      .sort()
+      .join(', ')
   }
 
   const handleCopyAllFonts = () => {
@@ -274,15 +353,15 @@ function App() {
     for (let i = 0; i < files.length; i++) {
       const file = files[i]
       const fileName = file.name.replace(/\.(ttf|otf|woff|woff2)$/i, '')
-      
+
       try {
         const arrayBuffer = await file.arrayBuffer()
         const fontFace = new FontFace(fileName, arrayBuffer)
         await fontFace.load()
         document.fonts.add(fontFace)
-        
+
         successfulFonts.push(fileName)
-        
+
         // Save to uploaded fonts list
         const uploaded = loadUploadedFonts()
         const allUploaded = [...new Set([...uploaded, fileName])]
@@ -302,13 +381,13 @@ function App() {
     if (failedFonts.length > 0) {
       message += (successfulFonts.length > 0 ? '\n' : '') + `✗ Failed (${failedFonts.length}): ${failedFonts.join(', ')}`
     }
-    
+
     setAddFontMessage(message)
     setTimeout(() => setAddFontMessage(null), 5000)
-    
+
     // Reload fonts to include uploaded ones
     loadAllFonts()
-    
+
     // Reset file input
     event.target.value = ''
   }
@@ -317,17 +396,17 @@ function App() {
   const handleClearUploadedFonts = () => {
     if (confirm('Remove all uploaded fonts?')) {
       const uploaded = loadUploadedFonts()
-      uploaded.forEach(fontName => {
+      uploaded.forEach((fontName) => {
         // Remove from document.fonts
         const fontsToDelete: FontFace[] = []
-        document.fonts.forEach(font => {
+        document.fonts.forEach((font) => {
           if (font.family === fontName) {
             fontsToDelete.push(font)
           }
         })
-        fontsToDelete.forEach(font => document.fonts.delete(font))
+        fontsToDelete.forEach((font) => document.fonts.delete(font))
       })
-      
+
       localStorage.removeItem('uploadedFonts')
       setUploadedFonts([])
       loadAllFonts()
@@ -342,38 +421,26 @@ function App() {
     <div className="app">
       <div className="container">
         <h1 className="title">Font Visualizer</h1>
-        
+
         {error && (
           <div className="error-message">
             {error}
-            <button 
-              className="permission-btn"
-              onClick={() => window.location.reload()}
-            >
+            <button className="permission-btn" onClick={() => window.location.reload()}>
               Retry
             </button>
           </div>
         )}
-        
+
         <div className="control-panel">
           <div className="control-row">
-            <select 
-              className="font-selector"
-              value={selectedFont}
-              onChange={(e) => setSelectedFont(e.target.value)}
-              disabled={loading}
-            >
+            <select className="font-selector" value={selectedFont} onChange={(e) => setSelectedFont(e.target.value)} disabled={loading}>
               {loading ? (
                 <option>Loading fonts...</option>
               ) : (
                 fontGroups.map((group) => (
                   <optgroup key={group.category} label={group.category}>
                     {group.fonts.map((font) => (
-                      <option 
-                        key={font} 
-                        value={font}
-                        style={{ fontFamily: font }}
-                      >
+                      <option key={font} value={font} style={{ fontFamily: font }}>
                         {font}
                       </option>
                     ))}
@@ -381,29 +448,18 @@ function App() {
                 ))
               )}
             </select>
-            
-            <button 
-              className="add-font-btn"
-              onClick={() => setShowAddFonts(!showAddFonts)}
-              title="Add custom fonts"
-            >
+
+            <button className="add-font-btn" onClick={() => setShowAddFonts(!showAddFonts)} title="Add custom fonts">
               {showAddFonts ? '✕' : '+'}
             </button>
           </div>
 
           {showAddFonts && (
             <div className="add-fonts-panel">
-              
               <div className="upload-section">
                 <label className="upload-label">
                   Upload Font Files (.ttf, .otf, .woff, .woff2)
-                  <input
-                    type="file"
-                    accept=".ttf,.otf,.woff,.woff2"
-                    multiple
-                    onChange={handleFontFileUpload}
-                    className="file-input"
-                  />
+                  <input type="file" accept=".ttf,.otf,.woff,.woff2" multiple onChange={handleFontFileUpload} className="file-input" />
                 </label>
                 {uploadedFonts.length > 0 && (
                   <div className="uploaded-fonts-info">
@@ -411,8 +467,8 @@ function App() {
                   </div>
                 )}
               </div>
-              
-              <div className="add-fonts-actions" style={{marginBottom: 'var(--spacing-md)'}}>
+
+              <div className="add-fonts-actions" style={{ marginBottom: 'var(--spacing-md)' }}>
                 <button onClick={handleCopyAllFonts} className="save-fonts-btn">
                   Copy All Detected
                 </button>
@@ -428,15 +484,13 @@ function App() {
 
               {showAllFonts && (
                 <div className="all-fonts-display">
-                  <div className="fonts-count">
-                    {fontGroups.reduce((acc, group) => acc + group.fonts.length, 0)} fonts detected on your system:
-                  </div>
+                  <div className="fonts-count">{fontGroups.reduce((acc, group) => acc + group.fonts.length, 0)} fonts detected on your system:</div>
                   <textarea
                     className="custom-fonts-input"
                     value={getAllAvailableFonts()}
                     readOnly
                     rows={8}
-                    style={{fontFamily: 'Consolas, monospace', fontSize: '0.85rem'}}
+                    style={{ fontFamily: 'Consolas, monospace', fontSize: '0.85rem' }}
                   />
                 </div>
               )}
@@ -463,9 +517,7 @@ function App() {
                   Clear All Custom
                 </button>
               </div>
-              <div className="fonts-info-text">
-                Custom fonts stored: {loadCustomFonts().length}
-              </div>
+              <div className="fonts-info-text">Custom fonts stored: {loadCustomFonts().length}</div>
             </div>
           )}
         </div>
@@ -479,20 +531,12 @@ function App() {
             rows={3}
           />
           <label className="markdown-toggle">
-            <input
-              type="checkbox"
-              checked={markdownEnabled}
-              onChange={(e) => setMarkdownEnabled(e.target.checked)}
-            />
+            <input type="checkbox" checked={markdownEnabled} onChange={(e) => setMarkdownEnabled(e.target.checked)} />
             <span>Enable Markdown</span>
           </label>
         </div>
 
-        <div 
-          className="preview-area"
-          style={{ fontFamily: selectedFont }}
-          dangerouslySetInnerHTML={{ __html: parseMarkdown(text) }}
-        />
+        <div className="preview-area" style={{ fontFamily: selectedFont }} dangerouslySetInnerHTML={{ __html: parseMarkdown(text) }} />
 
         <div className="font-info">
           Current font: <span className="font-name">{selectedFont}</span>

@@ -29,11 +29,11 @@
   .app {
     padding: var(--spacing-md);
   }
-  
+
   .container {
     gap: var(--spacing-lg);
   }
-  
+
   .title {
     font-size: var(--font-size-xl);
   }
@@ -123,11 +123,11 @@
   .control-row {
     flex-direction: column;
   }
-  
+
   .font-selector {
     max-width: 100%;
   }
-  
+
   .add-font-btn {
     width: 100%;
     min-width: unset;
@@ -219,11 +219,11 @@
   .add-fonts-panel {
     padding: var(--spacing-md);
   }
-  
+
   .add-fonts-actions {
     flex-direction: column;
   }
-  
+
   .save-fonts-btn,
   .clear-fonts-btn {
     width: 100%;
@@ -373,7 +373,7 @@
   user-select: none;
 }
 
-.markdown-toggle input[type="checkbox"] {
+.markdown-toggle input[type='checkbox'] {
   cursor: pointer;
   width: 18px;
   height: 18px;
@@ -422,7 +422,7 @@
     padding: var(--spacing-md);
     font-size: var(--font-size-base);
   }
-  
+
   .preview-area {
     min-height: 150px;
     padding: var(--spacing-xl) var(--spacing-md);
@@ -483,7 +483,7 @@
   .font-info {
     font-size: var(--font-size-sm);
   }
-  
+
   .error-message {
     flex-direction: column;
     padding: var(--spacing-md);
