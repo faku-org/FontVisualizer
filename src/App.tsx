@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState } from 'react'
 import './App.css'
 
 interface FontGroup {
@@ -6,12 +6,236 @@ interface FontGroup {
   fonts: string[]
 }
 
+// Load uploaded fonts from localStorage
+function loadUploadedFonts(): string[] {
+  const stored = localStorage.getItem('uploadedFonts')
+  return stored ? JSON.parse(stored) : []
+}
+
+// Save uploaded font names to localStorage
+function saveUploadedFonts(fonts: string[]) {
+  localStorage.setItem('uploadedFonts', JSON.stringify(fonts))
+}
+
+// Load custom fonts from localStorage
+function loadCustomFonts(): string[] {
+  const stored = localStorage.getItem('customFonts')
+  return stored ? JSON.parse(stored) : []
+}
+
+// Save custom fonts to localStorage
+function saveCustomFonts(fonts: string[]) {
+  localStorage.setItem('customFonts', JSON.stringify(fonts))
+}
+
+// Detect font category based on name patterns
+function categorizeFont(fontName: string): string {
+  const name = fontName.toLowerCase()
+
+  // Monospace fonts
+  const monoKeywords = ['mono', 'console', 'courier', 'terminal', 'code', 'source code', 'fira code', 'jetbrains', 'cascadia', 'menlo', 'consolas', 'nk_code']
+  if (monoKeywords.some((keyword) => name.includes(keyword))) {
+    return 'Monospace'
+  }
+
+  // Serif fonts
+  const serifKeywords = [
+    'serif',
+    'times',
+    'garamond',
+    'baskerville',
+    'didot',
+    'bodoni',
+    'cambria',
+    'palatino',
+    'georgia',
+    'bookman',
+    'goudy',
+    'perpetua',
+    'rockwell',
+    'caslon',
+  ]
+  if (serifKeywords.some((keyword) => name.includes(keyword)) && !name.includes('sans')) {
+    return 'Serif'
+  }
+
+  // Default to Sans Serif
+  return 'Sans Serif'
+}
+
+// Check if a font is available
+function isFontAvailable(fontName: string): boolean {
+  const canvas = document.createElement('canvas')
+  const context = canvas.getContext('2d')
+  if (!context) return false
+
+  const testString = 'mmmmmmmmmmlli'
+  const testSize = '72px'
+  const baselineFont = 'monospace'
+
+  context.font = testSize + ' ' + baselineFont
+  const baselineWidth = context.measureText(testString).width
+
+  context.font = testSize + ' ' + fontName + ', ' + baselineFont
+  const testWidth = context.measureText(testString).width
+
+  return testWidth !== baselineWidth
+}
+
+interface FontDetection {
+  groups: FontGroup[]
+  error: string | null
+  firstFont: string | undefined
+}
+
+// Load installed fonts
+function detectFontGroups(): FontDetection {
+  // Comprehensive list of common Windows fonts to test
+  const fontsToTest = [
+    // Sans Serif
+    'Arial',
+    'Arial Black',
+    'Arial Narrow',
+    'Arial Rounded MT Bold',
+    'Bahnschrift',
+    'Calibri',
+    'Calibri Light',
+    'Candara',
+    'Century Gothic',
+    'Comic Sans MS',
+    'Consolas',
+    'Corbel',
+    'Ebrima',
+    'Franklin Gothic Medium',
+    'Gabriola',
+    'Gadugi',
+    'Georgia',
+    'HoloLens MDL2 Assets',
+    'Impact',
+    'Ink Free',
+    'Javanese Text',
+    'Leelawadee UI',
+    'Lucida Console',
+    'Lucida Sans Unicode',
+    'Malgun Gothic',
+    'Microsoft Himalaya',
+    'Microsoft JhengHei',
+    'Microsoft New Tai Lue',
+    'Microsoft PhagsPa',
+    'Microsoft Sans Serif',
+    'Microsoft Tai Le',
+    'Microsoft YaHei',
+    'Microsoft Yi Baiti',
+    'MingLiU-ExtB',
+    'Mongolian Baiti',
+    'MS Gothic',
+    'MV Boli',
+    'Myanmar Text',
+    'Nirmala UI',
+    'Palatino Linotype',
+    'Segoe MDL2 Assets',
+    'Segoe Print',
+    'Segoe Script',
+    'Segoe UI',
+    'Segoe UI Black',
+    'Segoe UI Emoji',
+    'Segoe UI Historic',
+    'Segoe UI Symbol',
+    'SimSun',
+    'Sitka',
+    'Sylfaen',
+    'Symbol',
+    'Tahoma',
+    'Times New Roman',
+    'Trebuchet MS',
+    'Verdana',
+    'Webdings',
+    'Wingdings',
+    'Yu Gothic',
+    // Serif
+    'Baskerville',
+    'Baskerville Old Face',
+    'Bodoni MT',
+    'Book Antiqua',
+    'Bookman Old Style',
+    'Cambria',
+    'Century',
+    'Century Schoolbook',
+    'Garamond',
+    'Georgia',
+    'Goudy Old Style',
+    'Lucida Bright',
+    'MS Reference Sans Serif',
+    'MS Reference Specialty',
+    'Palatino',
+    'Perpetua',
+    'Rockwell',
+    'Times',
+    'Bookshelf Symbol 7',
+    // Monospace
+    'Consolas',
+    'Courier',
+    'Courier New',
+    'Lucida Console',
+    'Monaco',
+    'Cascadia Code',
+    'Cascadia Mono',
+    'Courier New',
+    'NSimSun',
+  ]
+
+  // Add custom fonts from localStorage
+  const customFonts = loadCustomFonts()
+  const uploaded = loadUploadedFonts()
+  const allFontsToTest = [...new Set([...fontsToTest, ...customFonts, ...uploaded])]
+
+  const availableFonts: string[] = []
+
+  // Test each font
+  allFontsToTest.forEach((font) => {
+    if (isFontAvailable(font)) {
+      availableFonts.push(font)
+    }
+  })
+
+  // Group fonts by category
+  const groups: { [key: string]: string[] } = {
+    'Sans Serif': [],
+    Serif: [],
+    Monospace: [],
+  }
+
+  availableFonts.sort().forEach((font) => {
+    const category = categorizeFont(font)
+    groups[category].push(font)
+  })
+
+  const groupedFonts: FontGroup[] = [
+    { category: 'Sans Serif', fonts: groups['Sans Serif'] },
+    { category: 'Serif', fonts: groups['Serif'] },
+    { category: 'Monospace', fonts: groups['Monospace'] },
+  ].filter((group) => group.fonts.length > 0)
+  if (groupedFonts.length === 0) {
+    return {
+      groups: [
+        { category: 'Sans Serif', fonts: ['Arial', 'Calibri', 'Segoe UI', 'Tahoma', 'Trebuchet MS', 'Verdana'] },
+        { category: 'Serif', fonts: ['Georgia', 'Times New Roman', 'Cambria'] },
+        { category: 'Monospace', fonts: ['Consolas', 'Courier New', 'Lucida Console'] },
+      ],
+      error: 'No fonts detected. Using fallback list.',
+      firstFont: undefined,
+    }
+  }
+  return { groups: groupedFonts, error: null, firstFont: groupedFonts[0]?.fonts[0] }
+}
+
 function App() {
   const [text, setText] = useState('The quick brown fox jumps over the lazy dog')
-  const [selectedFont, setSelectedFont] = useState('Arial')
-  const [fontGroups, setFontGroups] = useState<FontGroup[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const [initialDetection] = useState(detectFontGroups)
+  const [selectedFont, setSelectedFont] = useState(initialDetection.firstFont ?? 'Arial')
+  const [fontGroups, setFontGroups] = useState<FontGroup[]>(initialDetection.groups)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(initialDetection.error)
   const [customFontsInput, setCustomFontsInput] = useState('')
   const [showAddFonts, setShowAddFonts] = useState(false)
   const [addFontMessage, setAddFontMessage] = useState<string | null>(null)
@@ -47,229 +271,14 @@ function App() {
 
     return html
   }
-
-  // Load uploaded fonts from localStorage
-  const loadUploadedFonts = useCallback((): string[] => {
-    const stored = localStorage.getItem('uploadedFonts')
-    return stored ? JSON.parse(stored) : []
-  }, [])
-
-  // Save uploaded font names to localStorage
-  const saveUploadedFonts = (fonts: string[]) => {
-    localStorage.setItem('uploadedFonts', JSON.stringify(fonts))
-  }
-
-  // Load custom fonts from localStorage
-  const loadCustomFonts = useCallback((): string[] => {
-    const stored = localStorage.getItem('customFonts')
-    return stored ? JSON.parse(stored) : []
-  }, [])
-
-  // Save custom fonts to localStorage
-  const saveCustomFonts = (fonts: string[]) => {
-    localStorage.setItem('customFonts', JSON.stringify(fonts))
-  }
-
-  // Detect font category based on name patterns
-  const categorizeFont = useCallback((fontName: string): string => {
-    const name = fontName.toLowerCase()
-
-    // Monospace fonts
-    const monoKeywords = ['mono', 'console', 'courier', 'terminal', 'code', 'source code', 'fira code', 'jetbrains', 'cascadia', 'menlo', 'consolas', 'nk_code']
-    if (monoKeywords.some((keyword) => name.includes(keyword))) {
-      return 'Monospace'
-    }
-
-    // Serif fonts
-    const serifKeywords = [
-      'serif',
-      'times',
-      'garamond',
-      'baskerville',
-      'didot',
-      'bodoni',
-      'cambria',
-      'palatino',
-      'georgia',
-      'bookman',
-      'goudy',
-      'perpetua',
-      'rockwell',
-      'caslon',
-    ]
-    if (serifKeywords.some((keyword) => name.includes(keyword)) && !name.includes('sans')) {
-      return 'Serif'
-    }
-
-    // Default to Sans Serif
-    return 'Sans Serif'
-  }, [])
-
-  // Check if a font is available
-  const isFontAvailable = useCallback((fontName: string): boolean => {
-    const canvas = document.createElement('canvas')
-    const context = canvas.getContext('2d')
-    if (!context) return false
-
-    const testString = 'mmmmmmmmmmlli'
-    const testSize = '72px'
-    const baselineFont = 'monospace'
-
-    context.font = testSize + ' ' + baselineFont
-    const baselineWidth = context.measureText(testString).width
-
-    context.font = testSize + ' ' + fontName + ', ' + baselineFont
-    const testWidth = context.measureText(testString).width
-
-    return testWidth !== baselineWidth
-  }, [])
-
-  // Load installed fonts
-  const loadAllFonts = useCallback(() => {
+  const reloadFonts = () => {
     setLoading(true)
-
-    // Comprehensive list of common Windows fonts to test
-    const fontsToTest = [
-      // Sans Serif
-      'Arial',
-      'Arial Black',
-      'Arial Narrow',
-      'Arial Rounded MT Bold',
-      'Bahnschrift',
-      'Calibri',
-      'Calibri Light',
-      'Candara',
-      'Century Gothic',
-      'Comic Sans MS',
-      'Consolas',
-      'Corbel',
-      'Ebrima',
-      'Franklin Gothic Medium',
-      'Gabriola',
-      'Gadugi',
-      'Georgia',
-      'HoloLens MDL2 Assets',
-      'Impact',
-      'Ink Free',
-      'Javanese Text',
-      'Leelawadee UI',
-      'Lucida Console',
-      'Lucida Sans Unicode',
-      'Malgun Gothic',
-      'Microsoft Himalaya',
-      'Microsoft JhengHei',
-      'Microsoft New Tai Lue',
-      'Microsoft PhagsPa',
-      'Microsoft Sans Serif',
-      'Microsoft Tai Le',
-      'Microsoft YaHei',
-      'Microsoft Yi Baiti',
-      'MingLiU-ExtB',
-      'Mongolian Baiti',
-      'MS Gothic',
-      'MV Boli',
-      'Myanmar Text',
-      'Nirmala UI',
-      'Palatino Linotype',
-      'Segoe MDL2 Assets',
-      'Segoe Print',
-      'Segoe Script',
-      'Segoe UI',
-      'Segoe UI Black',
-      'Segoe UI Emoji',
-      'Segoe UI Historic',
-      'Segoe UI Symbol',
-      'SimSun',
-      'Sitka',
-      'Sylfaen',
-      'Symbol',
-      'Tahoma',
-      'Times New Roman',
-      'Trebuchet MS',
-      'Verdana',
-      'Webdings',
-      'Wingdings',
-      'Yu Gothic',
-      // Serif
-      'Baskerville',
-      'Baskerville Old Face',
-      'Bodoni MT',
-      'Book Antiqua',
-      'Bookman Old Style',
-      'Cambria',
-      'Century',
-      'Century Schoolbook',
-      'Garamond',
-      'Georgia',
-      'Goudy Old Style',
-      'Lucida Bright',
-      'MS Reference Sans Serif',
-      'MS Reference Specialty',
-      'Palatino',
-      'Perpetua',
-      'Rockwell',
-      'Times',
-      'Bookshelf Symbol 7',
-      // Monospace
-      'Consolas',
-      'Courier',
-      'Courier New',
-      'Lucida Console',
-      'Monaco',
-      'Cascadia Code',
-      'Cascadia Mono',
-      'Courier New',
-      'NSimSun',
-    ]
-
-    // Add custom fonts from localStorage
-    const customFonts = loadCustomFonts()
-    const uploaded = loadUploadedFonts()
-    const allFontsToTest = [...new Set([...fontsToTest, ...customFonts, ...uploaded])]
-
-    const availableFonts: string[] = []
-
-    // Test each font
-    allFontsToTest.forEach((font) => {
-      if (isFontAvailable(font)) {
-        availableFonts.push(font)
-      }
-    })
-
-    // Group fonts by category
-    const groups: { [key: string]: string[] } = {
-      'Sans Serif': [],
-      Serif: [],
-      Monospace: [],
-    }
-
-    availableFonts.sort().forEach((font) => {
-      const category = categorizeFont(font)
-      groups[category].push(font)
-    })
-
-    const groupedFonts: FontGroup[] = [
-      { category: 'Sans Serif', fonts: groups['Sans Serif'] },
-      { category: 'Serif', fonts: groups['Serif'] },
-      { category: 'Monospace', fonts: groups['Monospace'] },
-    ].filter((group) => group.fonts.length > 0)
-
-    if (groupedFonts.length === 0) {
-      setError('No fonts detected. Using fallback list.')
-      setFontGroups([
-        { category: 'Sans Serif', fonts: ['Arial', 'Calibri', 'Segoe UI', 'Tahoma', 'Trebuchet MS', 'Verdana'] },
-        { category: 'Serif', fonts: ['Georgia', 'Times New Roman', 'Cambria'] },
-        { category: 'Monospace', fonts: ['Consolas', 'Courier New', 'Lucida Console'] },
-      ])
-    } else {
-      setFontGroups(groupedFonts)
-      if (groupedFonts[0]?.fonts[0]) {
-        setSelectedFont(groupedFonts[0].fonts[0])
-      }
-    }
-
+    const result = detectFontGroups()
+    if (result.error) setError(result.error)
+    setFontGroups(result.groups)
+    if (result.firstFont) setSelectedFont(result.firstFont)
     setLoading(false)
-  }, [isFontAvailable, categorizeFont, loadCustomFonts])
+  }
 
   // Add custom fonts (bulk)
   const handleAddCustomFonts = () => {
@@ -316,14 +325,14 @@ function App() {
     // Clear message after 5 seconds
     setTimeout(() => setAddFontMessage(null), 5000)
 
-    loadAllFonts()
+    reloadFonts()
   }
 
   // Clear custom fonts
   const handleClearCustomFonts = () => {
     if (confirm('Remove all custom fonts from storage?')) {
       localStorage.removeItem('customFonts')
-      loadAllFonts()
+      reloadFonts()
     }
   }
 
@@ -386,7 +395,7 @@ function App() {
     setTimeout(() => setAddFontMessage(null), 5000)
 
     // Reload fonts to include uploaded ones
-    loadAllFonts()
+    reloadFonts()
 
     // Reset file input
     event.target.value = ''
@@ -409,13 +418,9 @@ function App() {
 
       localStorage.removeItem('uploadedFonts')
       setUploadedFonts([])
-      loadAllFonts()
+      reloadFonts()
     }
   }
-
-  useEffect(() => {
-    loadAllFonts()
-  }, [loadAllFonts])
 
   return (
     <div className="app">
